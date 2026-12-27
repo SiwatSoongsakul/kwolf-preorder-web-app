@@ -16,5 +16,6 @@ CREATE TABLE IF NOT EXISTS raw_orders (
     email               TEXT,
     delivery_method     TEXT,
     shipping_address    TEXT,
-    ingested_at         TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ingested_at         TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    remark              TEXT
 );
