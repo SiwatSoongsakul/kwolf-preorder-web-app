@@ -40,3 +40,22 @@ SELECT DISTINCT ON (TRIM(order_id))
 FROM raw_orders
 WHERE TRIM(order_id) <> ''
 ORDER BY TRIM(order_id), ingested_at DESC;
+
+INSERT INTO clean_order_items (
+    order_id,
+    style,
+    size,
+    custom_name,
+    custom_number,
+    qty
+)
+SELECT
+    co.order_id,
+    TRIM(item ->> 'style')                              AS style,
+    UPPER(TRIM(item ->> 'size'))                        AS size,
+    NULLIF(TRIM(item ->> 'name'), '')                   AS custom_name,
+    NULLIF(TRIM(item ->> 'number'), '')                 AS custom_number,
+    COALESCE(NULLIF(item ->> 'qty', ''), '1')::INTEGER  AS qty
+FROM clean_orders co
+CROSS JOIN LATERAL jsonb_array_elements(co.items_json) AS item
+WHERE co.items_json IS NOT NULL AND jsonb_typeof(co.items_json) = 'array';
