@@ -153,7 +153,6 @@ Automated via **GitHub Actions** (`.github/workflows/pipeline.yml`):
 The 5 Gold Layer tables exported by `export_to_gsheet.py` automatically power a branded **Google Sheets Executive Dashboard** featuring live KPI cards, Combo/Stacked/Doughnut charts via Pivot Tables, and a floating Anomaly Alert Table Chart.
 
 ![Dashboard Preview](./docs/dashboard_preview.png)
-*(Place your dashboard screenshot at `docs/dashboard_preview.png`)*
 
 ---
 
