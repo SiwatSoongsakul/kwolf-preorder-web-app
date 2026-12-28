@@ -3,13 +3,17 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+import psycopg2
 
 from dotenv import load_dotenv
 
 load_dotenv()
 
-PG_USER = os.getenv("POSTGRES_USER", "kwolf_admin")
-PG_DB = os.getenv("POSTGRES_DB", "kwolf_dw")
+PG_HOST = os.getenv("POSTGRES_HOST")
+PG_PORT = os.getenv("POSTGRES_PORT")
+PG_PASS = os.getenv("POSTGRES_PASSWORD")
+PG_USER = os.getenv("POSTGRES_USER")
+PG_DB = os.getenv("POSTGRES_DB")
 BASE_DIR = Path(__file__).resolve().parent
 
 # Order of execution: Schema -> Ingest -> Silver -> Gold -> Reverse ETL
@@ -29,12 +33,20 @@ def run_sql_file(relative_path: str):
     if not sql_path.exists():
         raise FileNotFoundError(f"SQL file not found: {sql_path}")
 
-    sql_content = sql_path.read_text(encoding="utf-8").encode("utf-8")
-    cmd = [
-        "docker", "compose", "exec", "-T", "postgres",
-        "psql", "-v", "ON_ERROR_STOP=1", "-U", PG_USER, "-d", PG_DB,
-    ]
-    subprocess.run(cmd, input=sql_content, check=True, cwd=BASE_DIR)
+    sql_content = sql_path.read_text(encoding="utf-8")
+    conn = psycopg2.connect(
+        host=PG_HOST,
+        port=PG_PORT,
+        dbname=PG_DB,
+        user=PG_USER,
+        password=PG_PASS,
+    )
+    conn.autocommit = True
+    try:
+        with conn.cursor() as cur:
+            cur.execute(sql_content)
+    finally:
+        conn.close()
 
 
 def run_python_script(relative_path: str):
