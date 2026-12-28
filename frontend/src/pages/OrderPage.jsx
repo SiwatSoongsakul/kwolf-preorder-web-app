@@ -38,8 +38,8 @@ CLUB_INFO,
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
-// เวลาปิดรับออเดอร์: เที่ยงคืนเข้าวันที่ 29 ธันวาคม 2026 (เวลาไทย UTC+7)
-const ORDER_CLOSE_TIME = new Date("2026-12-29T00:00:00+07:00").getTime();
+// เวลาปิดรับออเดอร์
+const ORDER_CLOSE_TIME = new Date("2027-01-06T00:00:00+07:00").getTime();
 
 const CHECKOUT_STEPS = [
 { id: 1, label: "เลือกเสื้อ", sub: "01" },
