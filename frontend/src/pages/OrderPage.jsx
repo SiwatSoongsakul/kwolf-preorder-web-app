@@ -24,6 +24,7 @@ ArrowLeft,
 ChevronUp,
 X,
 Tag,
+Clock,
 } from "lucide-react";
 import {
 SHIRT_PRICE,
@@ -36,6 +37,9 @@ CLUB_INFO,
 } from "../data/products";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+
+// เวลาปิดรับออเดอร์: เที่ยงคืนเข้าวันที่ 29 ธันวาคม 2026 (เวลาไทย UTC+7)
+const ORDER_CLOSE_TIME = new Date("2026-12-29T00:00:00+07:00").getTime();
 
 const CHECKOUT_STEPS = [
 { id: 1, label: "เลือกเสื้อ", sub: "01" },
@@ -94,6 +98,22 @@ const [copiedOrderId, setCopiedOrderId] = useState(false);
 // 6. Ref & State สำหรับดาวน์โหลดใบเสร็จเป็น PNG
 const receiptRef = useRef(null);
 const [downloadingReceipt, setDownloadingReceipt] = useState(false);
+
+// 7. เช็กสถานะปิดรับออเดอร์อัตโนมัติ (อัปเดตทุก 1 วินาทีเผื่อลูกค้าเปิดหน้าค้างไว้)
+const [isOrderClosed, setIsOrderClosed] = useState(
+    () => Date.now() >= ORDER_CLOSE_TIME
+);
+
+useEffect(() => {
+    if (isOrderClosed) return;
+    const timer = setInterval(() => {
+    if (Date.now() >= ORDER_CLOSE_TIME) {
+        setIsOrderClosed(true);
+        clearInterval(timer);
+    }
+    }, 1000);
+    return () => clearInterval(timer);
+}, [isOrderClosed]);
 
 // คำนวณราคาต่อชิ้น (ฟอร์มเลือกเสื้อ) & ยอดรวมในตะกร้าพร้อมโปรโมชั่น
 const currentStyle =
@@ -503,6 +523,48 @@ const handleDownloadReceipt = async () => {
     setDownloadingReceipt(false);
     }
 };
+
+// =========================================================
+// หน้าแสดงผลเมื่อปิดรับ Pre-Order แล้ว (อัตโนมัติตามเวลา)
+// =========================================================
+if (isOrderClosed && !receiptData) {
+    return (
+    <div className="mx-auto max-w-2xl py-8">
+        <div className="border border-brand-sand bg-white p-8 text-center shadow-sm sm:p-12">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-cream text-brand-accent">
+            <Clock className="h-8 w-8" />
+        </div>
+
+        <p className="mt-5 text-xs font-semibold tracking-[0.25em] text-brand-accent uppercase">
+            PRE-ORDER CLOSED
+        </p>
+        <h1 className="mt-2 text-2xl font-bold text-brand-dark sm:text-3xl">
+            ปิดรับคำสั่งซื้อแล้ว
+        </h1>
+        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-brand-dark/75">
+            ขอขอบคุณทุกการสนับสนุน! ขณะนี้หมดเวลาเปิดรับ Pre-Order เสื้อ{" "}
+            <span className="font-semibold text-brand-dark">KWOLF KMITL</span>{" "}
+            แล้ว (ปิดรับวันที่ 29 ธ.ค. 2026 เวลา 00:00 น.)
+        </p>
+
+        <div className="mt-8 border-t border-brand-sand pt-6">
+            <p className="text-xs text-brand-dark/65">
+            สำหรับผู้ที่สั่งซื้อและชำระเงินเรียบร้อยแล้ว
+            สามารถตรวจสอบสถานะการสั่งซื้อและการจัดส่งได้ด้านล่างครับ
+            </p>
+            <button
+            type="button"
+            onClick={() => onNavigate("track")}
+            className="mt-4 inline-flex items-center justify-center gap-2 bg-brand-dark px-8 py-3.5 text-xs font-semibold tracking-[0.18em] text-brand-cream uppercase transition-colors hover:bg-brand-accent cursor-pointer"
+            >
+            <Search className="h-4 w-4" />
+            ติดตามสถานะคำสั่งซื้อ
+            </button>
+        </div>
+        </div>
+    </div>
+    );
+}
 
 // =========================================================
 // หน้าแสดงใบเสร็จ E-Receipt เมื่อสั่งซื้อสำเร็จ
