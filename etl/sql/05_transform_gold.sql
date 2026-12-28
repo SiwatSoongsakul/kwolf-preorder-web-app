@@ -87,7 +87,7 @@ ORDER BY delivery_method, payment_status, pickup_status;
 WITH duplicate_slips AS (
     SELECT slip_ref_id
     FROM clean_orders
-    WHERE slip_ref_id IS NOT NULL
+    WHERE slip_ref_id IS NOT NULL AND slip_ref_id <> 'MANUAL_CHECK'
     GROUP BY slip_ref_id
     HAVING COUNT(*) > 1
 )
@@ -142,7 +142,10 @@ INSERT INTO gold_production_order_sheet (
 SELECT
     ci.order_id,
     co.full_name,
-    ci.style,
+    COALESCE(
+        NULLIF(TRIM(REGEXP_REPLACE(ci.style, E'^.*[-\u2013\u2014]\\s*', '')), ''), 
+        ci.style) 
+    AS style,
     ci.size,
     ci.qty,
     ci.custom_name,

@@ -29,12 +29,12 @@ def run_sql_file(relative_path: str):
     if not sql_path.exists():
         raise FileNotFoundError(f"SQL file not found: {sql_path}")
 
-    sql_content = sql_path.read_text(encoding="utf-8")
+    sql_content = sql_path.read_text(encoding="utf-8").encode("utf-8")
     cmd = [
         "docker", "compose", "exec", "-T", "postgres",
         "psql", "-v", "ON_ERROR_STOP=1", "-U", PG_USER, "-d", PG_DB,
     ]
-    subprocess.run(cmd, input=sql_content, text=True, check=True, cwd=BASE_DIR)
+    subprocess.run(cmd, input=sql_content, check=True, cwd=BASE_DIR)
 
 
 def run_python_script(relative_path: str):
