@@ -68,3 +68,23 @@ CREATE TABLE IF NOT EXISTS gold_payment_anomalies (
     anomaly_type      VARCHAR(50) NOT NULL,
     updated_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- -----------------------------------------------------------------------------
+-- 5. gold_production_order_sheet
+-- Business Question: What are the exact item-level details (style, size, custom
+--                    name/number) to send to the factory for production?
+-- Grain: 1 row per shirt line item (item_id)
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS gold_production_order_sheet (
+    item_id                 SERIAL PRIMARY KEY,
+    order_id                VARCHAR(50) NOT NULL,
+    full_name               VARCHAR(150) NOT NULL,
+    style                   VARCHAR(150) NOT NULL,
+    size                    VARCHAR(20) NOT NULL,
+    qty                     INTEGER NOT NULL,
+    custom_name             VARCHAR(100),
+    custom_number           VARCHAR(20),
+    payment_status          VARCHAR(30) NOT NULL,
+    has_custom_screen       BOOLEAN NOT NULL DEFAULT FALSE,
+    updated_at              TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

@@ -2,7 +2,8 @@ TRUNCATE TABLE
     gold_daily_sales_summary,
     gold_product_demand,
     gold_fulfillment_status,
-    gold_payment_anomalies
+    gold_payment_anomalies,
+    gold_production_order_sheet
 RESTART IDENTITY;
 
 -- -----------------------------------------------------------------------------
@@ -122,3 +123,38 @@ WHERE (
     OR (co.slip_url IS NOT NULL AND co.ocr_amount IS NULL)
     OR (co.ocr_amount IS NOT NULL AND co.ocr_amount <> co.total_price)
 );
+
+-- -----------------------------------------------------------------------------
+-- 5. gold_production_order_sheet
+-- Note: Operational sheet for factory screening. Excludes 'REJECTED' orders.
+-- -----------------------------------------------------------------------------
+INSERT INTO gold_production_order_sheet (
+    order_id,
+    full_name,
+    style,
+    size,
+    qty,
+    custom_name,
+    custom_number,
+    payment_status,
+    has_custom_screen
+)
+SELECT
+    ci.order_id,
+    co.full_name,
+    ci.style,
+    ci.size,
+    ci.qty,
+    ci.custom_name,
+    ci.custom_number,
+    co.payment_status,
+    (ci.custom_name IS NOT NULL OR ci.custom_number IS NOT NULL) AS has_custom_screen
+FROM clean_order_items ci
+INNER JOIN clean_orders co
+    ON ci.order_id = co.order_id
+WHERE co.payment_status <> 'REJECT' AND co.remark IS NULL
+ORDER BY
+    ci.style,
+    ci.size,
+    has_custom_screen DESC,
+    ci.order_id;
