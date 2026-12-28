@@ -17,7 +17,7 @@ INSERT INTO clean_orders (
     delivery_method,
     shipping_address,
     remark,
-    items_json,
+    items_json
 )
 SELECT DISTINCT ON (TRIM(order_id))
     TRIM(order_id)                                                  AS order_id,
@@ -53,8 +53,8 @@ SELECT
     co.order_id,
     TRIM(item ->> 'style')                              AS style,
     UPPER(TRIM(item ->> 'size'))                        AS size,
-    NULLIF(TRIM(item ->> 'name'), '')                   AS custom_name,
-    NULLIF(TRIM(item ->> 'number'), '')                 AS custom_number,
+    NULLIF(NULLIF(TRIM(item ->> 'name'), ''), '-')      AS custom_name,
+    NULLIF(NULLIF(TRIM(item ->> 'number'), ''), '-')    AS custom_number,
     COALESCE(NULLIF(item ->> 'qty', ''), '1')::INTEGER  AS qty
 FROM clean_orders co
 CROSS JOIN LATERAL jsonb_array_elements(co.items_json) AS item
